@@ -2921,6 +2921,7 @@ class TestGetAdvancedConfig:
             "verbosity",
             "reasoningSummary",
             "webSearch",
+            "compactAtTokens",
         ]
         assert fields[3]["options"] == [
             {"value": "", "label": "Default"},

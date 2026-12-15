@@ -442,6 +442,10 @@ NOT_SECRET: dict[str, dict[str, str]] = {
     "service_connections": {
         "secret_revision": "A counter bumped each time the secret is replaced.",
     },
+    "session_activity_items": {
+        "context_used_tokens": "How many model tokens a turn left in context.",
+        "context_window_tokens": "How many model tokens the context holds.",
+    },
 }
 
 

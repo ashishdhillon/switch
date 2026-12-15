@@ -28,6 +28,7 @@ from switch_core.bridges.agent.dependencies import (
 from switch_core.db.models import Agent, ApprovalRequest, require_tenant_id
 from switch_core.session_activity.allowance import ActivityAllowance
 from switch_core.session_activity.service import (
+    MAX_COMPACTIONS_PER_TURN,
     MAX_DETAIL_CHARS,
     MAX_MODEL_CHARS,
     MAX_MODELS_PER_TURN,
@@ -44,6 +45,7 @@ from switch_core.session_activity.service import (
     QuestionOption,
     TokenSpend,
 )
+from switch_core.sessions.contract import TurnCompaction, TurnContext
 from switch_core.sessions.errors import SessionError
 from switch_core.telemetry import TelemetryService
 from switch_core.telemetry.session_start import (
@@ -85,6 +87,19 @@ class TokenUsageIn(BaseModel):
     cache_write_tokens: int = Field(ge=0, le=MAX_TOKENS)
 
 
+class TurnContextIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    used_tokens: int = Field(ge=0, le=MAX_TOKENS)
+    window_tokens: int | None = Field(gt=0, le=MAX_TOKENS)
+
+
+class TurnCompactionIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    trigger: Literal["auto", "manual"]
+    tokens_before: int | None = Field(ge=0, le=MAX_TOKENS)
+    tokens_after: int | None = Field(ge=0, le=MAX_TOKENS)
+
+
 class ActivityReport(BaseModel):
     model_config = ConfigDict(extra="forbid")
     turn_id: _Id
@@ -120,6 +135,13 @@ class ActivityReport(BaseModel):
         Literal["rate_limited", "auth", "overloaded", "too_large", "network", "other"]
         | None
     ) = None
+    # On an ended turn's own row: how full the provider's context was as it
+    # ended, and the compactions it made during it. Hosts that predate them,
+    # and providers that do not say, send neither.
+    context: TurnContextIn | None = None
+    compactions: list[TurnCompactionIn] = Field(
+        default_factory=list, max_length=MAX_COMPACTIONS_PER_TURN
+    )
 
 
 class OptionIn(BaseModel):
@@ -263,6 +285,22 @@ async def report_activity(
         subagent=body.subagent,
         delivery=body.delivery,
         error_kind=body.error_kind,
+        context=(
+            TurnContext(
+                used_tokens=body.context.used_tokens,
+                window_tokens=body.context.window_tokens,
+            )
+            if body.context is not None
+            else None
+        ),
+        compactions=[
+            TurnCompaction(
+                trigger=c.trigger,
+                tokens_before=c.tokens_before,
+                tokens_after=c.tokens_after,
+            )
+            for c in body.compactions
+        ],
         revision=body.revision,
         status=body.status,
         title=body.title,

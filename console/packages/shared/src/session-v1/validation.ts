@@ -135,6 +135,22 @@ const turn = z.strictObject({
   turnId: id,
   status: z.enum(['queued', 'running', 'completed', 'interrupted', 'error']),
   commandId: id.nullable(),
+  context: z
+    .strictObject({
+      usedTokens: z.number().int().nonnegative(),
+      windowTokens: z.number().int().positive().nullable(),
+    })
+    .nullable()
+    .optional(),
+  compactions: z
+    .array(
+      z.strictObject({
+        trigger: z.enum(['auto', 'manual']),
+        tokensBefore: z.number().int().nonnegative().nullable(),
+        tokensAfter: z.number().int().nonnegative().nullable(),
+      })
+    )
+    .optional(),
 });
 const settlement = z.strictObject({
   type: z.literal('request.settled'),

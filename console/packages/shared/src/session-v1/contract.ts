@@ -80,6 +80,14 @@ export type Request = {
 export type SessionModel = { id: string; options: Record<string, string> };
 /** How full the provider's context window was when last measured; `windowTokens` null when the provider does not say. */
 export type SessionContext = { usedTokens: number; windowTokens: number | null; updatedAt: string };
+/** How full the context was as a turn ended. */
+export type TurnContext = { usedTokens: number; windowTokens: number | null };
+/** A compaction the provider made during a turn; sizes null where it does not say. */
+export type TurnCompaction = {
+  trigger: 'auto' | 'manual';
+  tokensBefore: number | null;
+  tokensAfter: number | null;
+};
 export type ModelChoice = {
   id: string;
   label: string;
@@ -109,6 +117,10 @@ export type HostBody =
       turnId: Id;
       status: 'queued' | 'running' | 'completed' | 'interrupted' | 'error';
       commandId: Id | null;
+      /** On an ended turn, where the provider said. */
+      context?: TurnContext | null;
+      /** On an ended turn: the compactions the provider made during it. */
+      compactions?: TurnCompaction[];
     }
   | { type: 'item.upsert'; item: Item }
   | { type: 'request.opened'; request: Request }

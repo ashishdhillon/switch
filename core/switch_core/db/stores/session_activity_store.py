@@ -375,6 +375,9 @@ class AgentSessionActivityStore:
                 "thread_id",
                 "message_id",
                 "delivery",
+                "context_used_tokens",
+                "context_window_tokens",
+                "compactions",
                 "occurred_at",
             )
         }
@@ -435,6 +438,22 @@ class AgentSessionActivityStore:
                 AgentSessionActivityItem.agent_id == agent_id,
                 AgentSessionActivityItem.room_id == room_id,
                 AgentSessionActivityItem.message_id == message_id,
+                AgentSessionActivityItem.item_id == TURN_ITEM_ID,
+            )
+            .order_by(AgentSessionActivityItem.created_at.desc())
+            .limit(1)
+        )
+        return result.scalar_one_or_none()
+
+    async def newest_turn_in_room(
+        self, session: AsyncSession, agent_id: str, room_id: str
+    ) -> AgentSessionActivityItem | None:
+        """The agent's most recently started turn in `room_id`, whatever its status."""
+        result = await session.execute(
+            select(AgentSessionActivityItem)
+            .where(
+                AgentSessionActivityItem.agent_id == agent_id,
+                AgentSessionActivityItem.room_id == room_id,
                 AgentSessionActivityItem.item_id == TURN_ITEM_ID,
             )
             .order_by(AgentSessionActivityItem.created_at.desc())

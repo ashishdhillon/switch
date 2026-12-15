@@ -26,6 +26,7 @@ NO_TURNS = "I haven't worked in this room yet, so there is nothing to report."
 _COMPACTED_BY = {
     "auto": "by my provider",
     "manual": "on request",
+    "early": "early, past my compaction threshold",
 }
 
 

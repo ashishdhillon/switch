@@ -17,15 +17,15 @@ from switch_core.addressing import (
     owner_and_owner_agents_policy,
     owner_only_policy,
 )
+from switch_core.bridges.agent.callctx import (
+    CallContext,
+    CallerSession,
+    call_context,
+)
 from switch_core.bridges.agent.operations.agent_management import (
     WORKSPACE_NOT_ENABLED_MESSAGE,
     disable_agent_management,
     enable_agent_management,
-)
-from switch_core.bridges.agent.operations.callctx import (
-    CallContext,
-    CallerSession,
-    call_context,
 )
 from switch_core.bridges.agent.operations.context import init_operations_protocol
 from switch_core.bridges.agent.operations.skills import (
